@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="22.1.0" type="device">
+  <diagram id="visao-emissao" name="Visão geral da emissão">
+    <mxGraphModel dx="1500" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1280" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="titulo" value="Diagrama de visão geral — emissão do comprovante (Lab05S01)" style="text;html=1;align=left;fontSize=18;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="1100" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="laneR" value="Resgate" style="swimlane;horizontal=0;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=14;collapsible=0;html=1;swimlaneFillColor=#f7fbff;" vertex="1" parent="1">
+          <mxGeometry x="30" y="64" width="340" height="1160" as="geometry"/>
+        </mxCell>
+        <mxCell id="laneE" value="Emissor e comprovante" style="swimlane;horizontal=0;startSize=28;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;collapsible=0;html=1;swimlaneFillColor=#f7fbf6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="64" width="820" height="1160" as="geometry"/>
+        </mxCell>
+        <mxCell id="laneN" value="Notificação" style="swimlane;horizontal=0;startSize=28;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=14;collapsible=0;html=1;swimlaneFillColor=#fffaf5;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="64" width="400" height="1160" as="geometry"/>
+        </mxCell>
+        <mxCell id="inicio" value="" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="laneR">
+          <mxGeometry x="146" y="30" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="Resgate em Solicitado pede a emissão" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="laneR">
+          <mxGeometry x="30" y="90" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="Registro lê a categoria da vantagem" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="laneE">
+          <mxGeometry x="250" y="90" width="320" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="Qual categoria?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="laneE">
+          <mxGeometry x="290" y="190" width="220" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="Recusa a emissão. O resgate é cancelado e as moedas voltam" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="laneR">
+          <mxGeometry x="24" y="240" width="280" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="fim1" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="laneR">
+          <mxGeometry x="146" y="350" width="36" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="rest" value="Cria o cupom de restaurante: código, desconto e uso no estabelecimento" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="laneE">
+          <mxGeometry x="40" y="380" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="mens" value="Cria o comprovante de mensalidade: código, valor e identificação do aluno" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="laneE">
+          <mxGeometry x="290" y="380" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="prod" value="Cria o voucher de produto: código, produto e orientação de retirada" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="laneE">
+          <mxGeometry x="540" y="380" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="comum" value="Gera o código, identifica o resgate e passa o comprovante a Emitido" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="laneE">
+          <mxGeometry x="180" y="520" width="420" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="grava" value="Unidade de trabalho grava o cupom e o comprovante" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="laneE">
+          <mxGeometry x="180" y="630" width="420" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1" value="Pede o texto ao comprovante e envia ao aluno e à empresa" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;" vertex="1" parent="laneN">
+          <mxGeometry x="40" y="630" width="320" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="Envio aceito?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="laneN">
+          <mxGeometry x="90" y="750" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok" value="Comprovante Enviado. Resgate vai para Aguardando utilização" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="laneR">
+          <mxGeometry x="24" y="900" width="280" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="fim2" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="laneR">
+          <mxGeometry x="146" y="1010" width="36" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="falha" value="Comprovante fica em Falha no envio. O código continua válido" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="laneN">
+          <mxGeometry x="36" y="920" width="320" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="Resgate permanece Aguardando utilização" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" vertex="1" parent="laneR">
+          <mxGeometry x="24" y="1040" width="280" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="nota" value="O notificador não escolhe a classe do documento. O factory method já devolveu o comprovante certo, e o e-mail só transporta o texto comum a todos: código, resgate e envio." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;size=14;" vertex="1" parent="laneE">
+          <mxGeometry x="80" y="900" width="520" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="inicio" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="r1" target="e1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="e1" target="d1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="sem emissor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="d1" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="r2" target="fim1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f6" value="restaurante" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="d1" target="rest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f7" value="mensalidade" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="mens">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f8" value="produto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="d1" target="prod">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.15;entryY=0;" edge="1" parent="1" source="rest" target="comum">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="mens" target="comum">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.85;entryY=0;" edge="1" parent="1" source="prod" target="comum">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="comum" target="grava">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="grava" target="n1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="n1" target="d2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f15" value="sim" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="d2" target="ok">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ok" target="fim2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f17" value="não" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="falha">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="falha" target="r3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

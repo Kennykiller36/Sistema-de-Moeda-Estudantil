@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="22.1.0" type="device">
+  <diagram id="estados-resgate" name="Estados do resgate">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="titulo" value="Diagrama de estados — cupom de resgate (Lab05S01)" style="text;html=1;align=left;fontSize=16;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="720" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="sub" value="Padrão GoF State. Cada estado aceita ou recusa o evento. Estados finais não retrocedem." style="text;html=1;align=left;fontSize=12;fontStyle=2;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="44" width="780" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="inicio" value="" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="606" y="78" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="solicitado" value="Solicitado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="130" width="240" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="aguardando" value="Aguardando utilização" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="280" width="300" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="cancelado" value="Cancelado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="210" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="confirmado" value="Confirmado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="540" width="220" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="expirado" value="Expirado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=24;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="500" width="210" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="nota" value="Confirmado, Cancelado e Expirado são finais: qualquer outro evento é recusado. Cancelar ou expirar antes da confirmação devolve as moedas e mantém a transação de resgate. A expiração é avaliada na consulta e na tentativa de confirmação." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;size=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="1150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="débito aceito" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;" edge="1" parent="1" source="inicio" target="solicitado">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="comprovante emitido [código gerado] / disponibiliza o código" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;" edge="1" parent="1" source="solicitado" target="aguardando">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="cancelar [sem comprovante] / devolve as moedas" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="solicitado" target="cancelado">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="confirmar [código, empresa e prazo válidos] / registra a utilização" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;" edge="1" parent="1" source="aguardando" target="confirmado">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="cancelar [não confirmado] / devolve as moedas" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;exitX=0;exitY=0.75;entryX=1;entryY=0.5;" edge="1" parent="1" source="aguardando" target="cancelado">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="consulta ou confirmação [prazo vencido] / devolve as moedas" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="aguardando" target="expirado">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="confirmar [código inválido ou outra empresa] / recusa" style="endArrow=open;endFill=0;html=1;fontSize=12;labelBackgroundColor=#ffffff;rounded=0;exitX=1;exitY=0.25;entryX=1;entryY=0.75;" edge="1" parent="1" source="aguardando" target="aguardando">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="294"/>
+              <mxPoint x="860" y="322"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="outro evento / recusa" style="endArrow=open;endFill=0;html=1;fontSize=11;labelBackgroundColor=#ffffff;rounded=0;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="confirmado" target="confirmado">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="630"/>
+              <mxPoint x="470" y="630"/>
+              <mxPoint x="470" y="566"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="outro evento / recusa" style="endArrow=open;endFill=0;html=1;fontSize=11;labelBackgroundColor=#ffffff;rounded=0;exitX=0;exitY=0.5;entryX=0;entryY=0.25;" edge="1" parent="1" source="cancelado" target="cancelado">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="16" y="526"/>
+              <mxPoint x="16" y="513"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="outro evento / recusa" style="endArrow=open;endFill=0;html=1;fontSize=11;labelBackgroundColor=#ffffff;rounded=0;exitX=1;exitY=0.5;entryX=1;entryY=0.25;" edge="1" parent="1" source="expirado" target="expirado">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="526"/>
+              <mxPoint x="1220" y="513"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
