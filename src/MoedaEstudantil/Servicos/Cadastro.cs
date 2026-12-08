@@ -1,3 +1,5 @@
+using MoedaEstudantil.Dominio;
+
 namespace MoedaEstudantil.Servicos;
 
 public static class Normalizacao
@@ -26,7 +28,12 @@ public sealed record DadosEmpresa(
     string? Senha,
     string Cnpj);
 
-public sealed record DadosVantagem(string Descricao, int CustoMoedas);
+public sealed record DadosVantagem(
+    string Descricao,
+    int CustoMoedas,
+    CategoriaVantagem Categoria = CategoriaVantagem.Restaurante,
+    string? DetalheBeneficio = null,
+    string? Orientacao = null);
 
 public sealed record FotoEnviada(Stream Conteudo, long Tamanho);
 

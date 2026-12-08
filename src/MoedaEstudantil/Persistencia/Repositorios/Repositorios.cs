@@ -175,29 +175,32 @@ public class CupomRepositorio : RepositorioBase<Cupom>, ICupomRepositorio
         => Contexto.Cupons.AnyAsync(cupom => cupom.Codigo == codigo, cancelamento);
 
     public Task<Cupom?> ObterDoAlunoAsync(long alunoId, string codigo, CancellationToken cancelamento = default)
-        => Contexto.Cupons
+        => ConsultaCompleta()
             .AsNoTracking()
-            .Include(cupom => cupom.Vantagem)
-            .Include(cupom => cupom.Empresa)
-            .Include(cupom => cupom.Transacao)
+            .FirstOrDefaultAsync(cupom => cupom.AlunoId == alunoId && cupom.Codigo == codigo, cancelamento);
+
+    public Task<Cupom?> ObterDoAlunoParaAlterarAsync(long alunoId, string codigo, CancellationToken cancelamento = default)
+        => ConsultaCompleta()
             .FirstOrDefaultAsync(cupom => cupom.AlunoId == alunoId && cupom.Codigo == codigo, cancelamento);
 
     public Task<Cupom?> ObterDaEmpresaAsync(long empresaId, string codigo, CancellationToken cancelamento = default)
+        => ConsultaCompleta()
+            .FirstOrDefaultAsync(cupom => cupom.EmpresaId == empresaId && cupom.Codigo == codigo, cancelamento);
+
+    public async Task<IReadOnlyList<Cupom>> ListarDaEmpresaAsync(long empresaId, CancellationToken cancelamento = default)
+        => await ConsultaCompleta()
+            .Where(cupom => cupom.EmpresaId == empresaId)
+            .OrderBy(cupom => cupom.Estado == EstadoCupom.AguardandoUtilizacao ? 0 : 1)
+            .ThenByDescending(cupom => cupom.DataGeracao)
+            .ToListAsync(cancelamento);
+
+    private IQueryable<Cupom> ConsultaCompleta()
         => Contexto.Cupons
             .Include(cupom => cupom.Aluno)
             .Include(cupom => cupom.Vantagem)
             .Include(cupom => cupom.Empresa)
-            .FirstOrDefaultAsync(cupom => cupom.EmpresaId == empresaId && cupom.Codigo == codigo, cancelamento);
-
-    public async Task<IReadOnlyList<Cupom>> ListarDaEmpresaAsync(long empresaId, CancellationToken cancelamento = default)
-        => await Contexto.Cupons
-            .AsNoTracking()
-            .Include(cupom => cupom.Aluno)
-            .Include(cupom => cupom.Vantagem)
-            .Where(cupom => cupom.EmpresaId == empresaId)
-            .OrderBy(cupom => cupom.Utilizado)
-            .ThenByDescending(cupom => cupom.DataGeracao)
-            .ToListAsync(cancelamento);
+            .Include(cupom => cupom.Transacao)
+            .Include(cupom => cupom.Comprovante);
 
     public Task<bool> EmpresaPossuiCuponsAsync(long empresaId, CancellationToken cancelamento = default)
         => Contexto.Cupons.AnyAsync(cupom => cupom.EmpresaId == empresaId, cancelamento);

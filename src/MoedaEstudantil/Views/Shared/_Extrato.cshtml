@@ -41,7 +41,7 @@ else
                         {
                             <span class="detalhe">
                                 Cupom <a asp-controller="Aluno" asp-action="Cupom" asp-route-codigo="@movimento.CodigoCupom">@movimento.CodigoCupom</a>
-                                · @(movimento.CupomUtilizado ? "utilizado" : "aguardando troca")
+                                · @movimento.SituacaoCupom
                             </span>
                         }
                     </td>

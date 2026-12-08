@@ -18,6 +18,7 @@ public class MoedaEstudantilContext : DbContext, IUnidadeDeTrabalho
     public DbSet<Vantagem> Vantagens => Set<Vantagem>();
     public DbSet<Transacao> Transacoes => Set<Transacao>();
     public DbSet<Cupom> Cupons => Set<Cupom>();
+    public DbSet<ComprovanteResgate> Comprovantes => Set<ComprovanteResgate>();
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
     public DbSet<CreditoSemestral> CreditosSemestrais => Set<CreditoSemestral>();
 

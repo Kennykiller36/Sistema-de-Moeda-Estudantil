@@ -24,8 +24,9 @@ else
             <article class="vantagem">
                 <img src="@ArmazenamentoFotosEmDisco.Url(vantagem.Foto)" alt="Foto da vantagem: @vantagem.Descricao" loading="lazy" />
                 <div class="vantagem-corpo">
-                    <p class="olho">@vantagem.Empresa.NomeFantasia</p>
+                    <p class="olho">@vantagem.Empresa.NomeFantasia · @vantagem.Categoria.Rotulo()</p>
                     <p>@vantagem.Descricao</p>
+                    <p class="detalhe">@vantagem.DetalheBeneficio</p>
                     <div class="vantagem-rodape">
                         <span class="custo">@vantagem.CustoMoedas.ToString("N0") moedas</span>
                         @if (vantagem.CustoMoedas <= Model.Saldo)

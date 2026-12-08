@@ -37,13 +37,17 @@ public class AlunoServico
             return null;
 
         var transacoes = await _transacoes.ListarDoAlunoAsync(alunoId, cancelamento);
-        var movimentos = transacoes.Select(transacao => transacao.Tipo == TipoTransacao.Envio
-            ? new MovimentoExtrato(
-                transacao.DataHora, "Recebimento", $"De {transacao.Professor?.Nome}", transacao.Motivo, transacao.Quantidade)
-            : new MovimentoExtrato(
+        var movimentos = transacoes.Select(transacao => transacao.Tipo switch
+        {
+            TipoTransacao.Envio => new MovimentoExtrato(
+                transacao.DataHora, "Recebimento", $"De {transacao.Professor?.Nome}", transacao.Motivo, transacao.Quantidade),
+            TipoTransacao.Devolucao => new MovimentoExtrato(
+                transacao.DataHora, "Devolução", transacao.Motivo ?? "Devolução de moedas", null, transacao.Quantidade),
+            _ => new MovimentoExtrato(
                 transacao.DataHora, "Troca", transacao.Vantagem?.Descricao ?? "Vantagem",
                 transacao.Vantagem?.Empresa.NomeFantasia, -transacao.Quantidade,
-                transacao.Cupom?.Codigo, transacao.Cupom?.Utilizado ?? false));
+                transacao.Cupom?.Codigo, transacao.Cupom is null ? null : transacao.Cupom.Estado.Rotulo())
+        });
 
         return new Extrato(aluno.Nome, aluno.Saldo, movimentos);
     }

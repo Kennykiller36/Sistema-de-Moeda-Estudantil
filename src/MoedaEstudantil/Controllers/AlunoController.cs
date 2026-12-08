@@ -197,6 +197,21 @@ public class AlunoController : ControladorBase
     }
 
     [Authorize(Roles = PerfilAluno)]
+    [HttpPost("cupons/{codigo}/cancelar")]
+    public async Task<IActionResult> CancelarCupom(string codigo, CancellationToken cancelamento)
+    {
+        var resultado = await _resgates.CancelarAsync(UsuarioId, codigo, cancelamento);
+        if (resultado.NaoEncontrado)
+            return PaginaNaoEncontrada();
+        if (!resultado.Sucesso)
+            Alertar(resultado.Erro);
+        else
+            Informar("Resgate cancelado. As moedas voltaram para o seu saldo.");
+
+        return RedirectToAction(nameof(Cupom), new { codigo });
+    }
+
+    [Authorize(Roles = PerfilAluno)]
     [HttpGet("notificacoes")]
     public async Task<IActionResult> Notificacoes(CancellationToken cancelamento)
         => View("Notificacoes", new CaixaNotificacoes(

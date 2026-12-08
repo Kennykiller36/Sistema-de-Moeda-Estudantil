@@ -13,6 +13,8 @@ public class Transacao
     public int Quantidade { get; set; }
     public string? Motivo { get; set; }
     public DateTime DataHora { get; set; }
+    public long? OrigemId { get; set; }
+    public Transacao? Origem { get; set; }
 
     public Cupom? Cupom { get; set; }
     public ICollection<Notificacao> Notificacoes { get; set; } = new List<Notificacao>();

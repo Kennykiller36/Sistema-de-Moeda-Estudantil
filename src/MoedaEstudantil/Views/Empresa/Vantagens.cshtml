@@ -33,10 +33,10 @@ else
             <tbody>
             @foreach (var vantagem in Model)
             {
-                var pendentes = vantagem.Cupons.Count(cupom => !cupom.Utilizado);
+                var pendentes = vantagem.Cupons.Count(cupom => cupom.Estado == EstadoCupom.AguardandoUtilizacao);
                 <tr>
                     <td><img class="miniatura" src="@ArmazenamentoFotosEmDisco.Url(vantagem.Foto)" alt="Foto da vantagem" /></td>
-                    <td>@vantagem.Descricao</td>
+                    <td>@vantagem.Descricao <span class="detalhe">@vantagem.Categoria.Rotulo()</span></td>
                     <td class="numero">@vantagem.CustoMoedas.ToString("N0")</td>
                     <td class="numero">@vantagem.Cupons.Count <span class="detalhe">@pendentes a conferir</span></td>
                     <td>

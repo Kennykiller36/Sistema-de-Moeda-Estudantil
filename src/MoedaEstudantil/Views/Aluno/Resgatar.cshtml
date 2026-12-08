@@ -19,6 +19,10 @@
         <p class="olho">@vantagem.Empresa.NomeFantasia</p>
         <h2>@vantagem.Descricao</h2>
         <dl class="ficha">
+            <div><dt>Categoria</dt><dd>@vantagem.Categoria.Rotulo()</dd></div>
+            <div><dt>Benefício</dt><dd>@vantagem.DetalheBeneficio</dd></div>
+            <div><dt>Como usar</dt><dd>@vantagem.Orientacao</dd></div>
+            <div><dt>Validade do cupom</dt><dd>@Cupom.PrazoDeUso.Days dias após a troca</dd></div>
             <div><dt>Custo</dt><dd>@vantagem.CustoMoedas.ToString("N0") moedas</dd></div>
             <div><dt>Seu saldo</dt><dd>@Model.Saldo.ToString("N0") moedas</dd></div>
             <div><dt>Saldo após a troca</dt><dd>@saldoApos.ToString("N0") moedas</dd></div>

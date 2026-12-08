@@ -68,7 +68,8 @@ public sealed class FabricaTeste : IDisposable
         Alunos = new AlunoServico(alunos, usuarios, instituicoes, transacoes, Contexto);
         Empresas = new EmpresaServico(empresas, usuarios, vantagens, cupons, Fotos, Contexto);
         Vantagens = new VantagemServico(vantagens, empresas, Fotos, Contexto);
-        Resgates = new ResgateServico(alunos, vantagens, transacoes, cupons, Contexto, Moedas, Notificacoes, Relogio);
+        var emissores = new RegistroDeEmissores([new EmissorRestaurante(), new EmissorMensalidade(), new EmissorProduto()]);
+        Resgates = new ResgateServico(alunos, vantagens, transacoes, cupons, Contexto, Moedas, Notificacoes, emissores, Relogio);
         Autenticacao = new AutenticacaoServico(usuarios);
         InstituicaoId = instituicao.Id;
         OutraInstituicaoId = outraInstituicao.Id;

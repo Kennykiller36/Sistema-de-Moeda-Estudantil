@@ -29,6 +29,21 @@
             <span asp-validation-for="CustoMoedas"></span>
         </div>
         <div class="campo">
+            <label asp-for="Categoria"></label>
+            <select asp-for="Categoria" asp-items="Html.GetEnumSelectList<CategoriaVantagem>()"></select>
+            <span asp-validation-for="Categoria"></span>
+        </div>
+        <div class="campo campo-largo">
+            <label asp-for="DetalheBeneficio"></label>
+            <input asp-for="DetalheBeneficio" maxlength="200" placeholder="Ex.: 20% no rodízio, R$ 150 na mensalidade ou caneca azul" />
+            <span asp-validation-for="DetalheBeneficio"></span>
+        </div>
+        <div class="campo campo-largo">
+            <label asp-for="Orientacao"></label>
+            <textarea asp-for="Orientacao" rows="2" maxlength="300" placeholder="Ex.: Válido de segunda a quinta, mediante apresentação do código"></textarea>
+            <span asp-validation-for="Orientacao"></span>
+        </div>
+        <div class="campo">
             <label asp-for="Foto"></label>
             <input asp-for="Foto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
             <span asp-validation-for="Foto"></span>

@@ -16,6 +16,7 @@ public class ResgateServico
     private readonly IUnidadeDeTrabalho _unidade;
     private readonly MoedaServico _moedas;
     private readonly NotificacaoServico _notificacoes;
+    private readonly RegistroDeEmissores _emissores;
     private readonly TimeProvider _relogio;
 
     public ResgateServico(
@@ -26,6 +27,7 @@ public class ResgateServico
         IUnidadeDeTrabalho unidade,
         MoedaServico moedas,
         NotificacaoServico notificacoes,
+        RegistroDeEmissores emissores,
         TimeProvider relogio)
     {
         _alunos = alunos;
@@ -35,6 +37,7 @@ public class ResgateServico
         _unidade = unidade;
         _moedas = moedas;
         _notificacoes = notificacoes;
+        _emissores = emissores;
         _relogio = relogio;
     }
 
@@ -44,6 +47,9 @@ public class ResgateServico
         var vantagem = await _vantagens.ObterParaEdicaoAsync(vantagemId, cancelamento);
         if (aluno is null || vantagem is null)
             return Resultado<Cupom>.Ausente();
+
+        if (!_emissores.Possui(vantagem.Categoria))
+            return Resultado<Cupom>.Falha("Esta vantagem não tem um comprovante configurado.");
 
         Transacao resgate;
         try
@@ -56,6 +62,7 @@ public class ResgateServico
         }
 
         var cupom = Cupom.Emitir(resgate, await GerarCodigoAsync(cancelamento));
+        _emissores.Obter(vantagem.Categoria).Emitir(cupom);
         await _transacoes.AdicionarAsync(resgate, cancelamento);
         await _cupons.AdicionarAsync(cupom, cancelamento);
         try
@@ -74,14 +81,37 @@ public class ResgateServico
             : "A troca foi registrada, mas algum e-mail do cupom não saiu. O código abaixo continua válido.");
     }
 
-    public Task<Cupom?> ObterCupomDoAlunoAsync(long alunoId, string codigo, CancellationToken cancelamento = default)
-        => _cupons.ObterDoAlunoAsync(alunoId, Cupom.NormalizarCodigo(codigo), cancelamento);
+    public async Task<Cupom?> ObterCupomDoAlunoAsync(long alunoId, string codigo, CancellationToken cancelamento = default)
+    {
+        var cupom = await _cupons.ObterDoAlunoParaAlterarAsync(alunoId, Cupom.NormalizarCodigo(codigo), cancelamento);
+        if (cupom is null)
+            return null;
 
-    public Task<IReadOnlyList<Cupom>> ListarCuponsDaEmpresaAsync(long empresaId, CancellationToken cancelamento = default)
-        => _cupons.ListarDaEmpresaAsync(empresaId, cancelamento);
+        await PersistirSeExpirouAsync(cupom, cancelamento);
+        return cupom;
+    }
 
-    public Task<Cupom?> LocalizarCupomAsync(long empresaId, string? codigo, CancellationToken cancelamento = default)
-        => _cupons.ObterDaEmpresaAsync(empresaId, Cupom.NormalizarCodigo(codigo), cancelamento);
+    public async Task<IReadOnlyList<Cupom>> ListarCuponsDaEmpresaAsync(long empresaId, CancellationToken cancelamento = default)
+    {
+        var cupons = await _cupons.ListarDaEmpresaAsync(empresaId, cancelamento);
+        var mudou = false;
+        foreach (var cupom in cupons)
+            mudou |= cupom.ExpirouSeVencido(_relogio.Agora());
+
+        if (mudou)
+            await SalvarComDevolucoesAsync(cupons, cancelamento);
+        return cupons;
+    }
+
+    public async Task<Cupom?> LocalizarCupomAsync(long empresaId, string? codigo, CancellationToken cancelamento = default)
+    {
+        var cupom = await _cupons.ObterDaEmpresaAsync(empresaId, Cupom.NormalizarCodigo(codigo), cancelamento);
+        if (cupom is null)
+            return null;
+
+        await PersistirSeExpirouAsync(cupom, cancelamento);
+        return cupom;
+    }
 
     public async Task<Resultado<Cupom>> ConfirmarUtilizacaoAsync(long empresaId, string? codigo, CancellationToken cancelamento = default)
     {
@@ -109,6 +139,51 @@ public class ResgateServico
         }
 
         return Resultado<Cupom>.Ok(cupom);
+    }
+
+    public async Task<Resultado<Cupom>> CancelarAsync(long alunoId, string codigo, CancellationToken cancelamento = default)
+    {
+        var cupom = await _cupons.ObterDoAlunoParaAlterarAsync(alunoId, Cupom.NormalizarCodigo(codigo), cancelamento);
+        if (cupom is null)
+            return Resultado<Cupom>.Ausente();
+
+        if (cupom.ExpirouSeVencido(_relogio.Agora()))
+        {
+            await SalvarComDevolucoesAsync([cupom], cancelamento);
+            return Resultado<Cupom>.Falha(
+                $"O cupom {cupom.Codigo} expirou em {cupom.DataValidade:dd/MM/yyyy} e as moedas voltaram para o seu saldo.");
+        }
+
+        try
+        {
+            cupom.Cancelar(_relogio.Agora());
+        }
+        catch (RegraDeNegocioException erro)
+        {
+            return Resultado<Cupom>.Falha(erro.Message);
+        }
+
+        await SalvarComDevolucoesAsync([cupom], cancelamento);
+        return Resultado<Cupom>.Ok(cupom);
+    }
+
+    private async Task PersistirSeExpirouAsync(Cupom cupom, CancellationToken cancelamento)
+    {
+        if (!cupom.ExpirouSeVencido(_relogio.Agora()))
+            return;
+
+        await SalvarComDevolucoesAsync([cupom], cancelamento);
+    }
+
+    private async Task SalvarComDevolucoesAsync(IEnumerable<Cupom> cupons, CancellationToken cancelamento)
+    {
+        foreach (var cupom in cupons)
+        {
+            if (cupom.Devolucao is { Id: 0 })
+                await _transacoes.AdicionarAsync(cupom.Devolucao, cancelamento);
+        }
+
+        await _unidade.SalvarAsync(cancelamento);
     }
 
     private async Task<string> GerarCodigoAsync(CancellationToken cancelamento)

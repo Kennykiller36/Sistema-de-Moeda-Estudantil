@@ -8,6 +8,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using MoedaEstudantil.Controllers;
+using MoedaEstudantil.Dominio;
 using MoedaEstudantil.Externos;
 using MoedaEstudantil.Persistencia;
 using MoedaEstudantil.Persistencia.Repositorios;
@@ -70,6 +71,10 @@ builder.Services.AddScoped<EmpresaServico>();
 builder.Services.AddScoped<ProfessorServico>();
 builder.Services.AddScoped<MoedaServico>();
 builder.Services.AddScoped<VantagemServico>();
+builder.Services.AddScoped<EmissorComprovante, EmissorRestaurante>();
+builder.Services.AddScoped<EmissorComprovante, EmissorMensalidade>();
+builder.Services.AddScoped<EmissorComprovante, EmissorProduto>();
+builder.Services.AddScoped<RegistroDeEmissores>();
 builder.Services.AddScoped<ResgateServico>();
 builder.Services.AddScoped<NotificacaoServico>();
 

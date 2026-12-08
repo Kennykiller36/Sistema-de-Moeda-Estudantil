@@ -7,7 +7,7 @@ public sealed record MovimentoExtrato(
     string? Detalhe,
     int Quantidade,
     string? CodigoCupom = null,
-    bool CupomUtilizado = false);
+    string? SituacaoCupom = null);
 
 public sealed record LinhaExtrato(MovimentoExtrato Movimento, int SaldoApos);
 

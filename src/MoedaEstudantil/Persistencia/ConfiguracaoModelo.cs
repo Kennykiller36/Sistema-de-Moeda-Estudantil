@@ -96,6 +96,13 @@ public class VantagemConfiguracao : IEntityTypeConfiguration<Vantagem>
         builder.Property(v => v.Descricao).HasColumnName("descricao").HasMaxLength(500).IsRequired();
         builder.Property(v => v.Foto).HasColumnName("foto").HasMaxLength(300).IsRequired();
         builder.Property(v => v.CustoMoedas).HasColumnName("custo_moedas").IsRequired();
+        builder.Property(v => v.Categoria)
+            .HasColumnName("categoria")
+            .HasMaxLength(20)
+            .HasConversion(ConversorEnum.Texto<CategoriaVantagem>())
+            .IsRequired();
+        builder.Property(v => v.DetalheBeneficio).HasColumnName("detalhe_beneficio").HasMaxLength(200).IsRequired();
+        builder.Property(v => v.Orientacao).HasColumnName("orientacao").HasMaxLength(300).IsRequired();
         builder.Property(v => v.Ativa).HasColumnName("ativa").HasDefaultValue(true).IsRequired();
         builder.Property(v => v.EmpresaId).HasColumnName("empresa_id");
         builder.HasOne(v => v.Empresa)
@@ -122,6 +129,11 @@ public class TransacaoConfiguracao : IEntityTypeConfiguration<Transacao>
         builder.Property(t => t.Quantidade).HasColumnName("quantidade").IsRequired();
         builder.Property(t => t.Motivo).HasColumnName("motivo").HasMaxLength(500);
         builder.Property(t => t.DataHora).HasColumnName("data_hora").IsRequired();
+        builder.Property(t => t.OrigemId).HasColumnName("origem_id");
+        builder.HasOne(t => t.Origem)
+            .WithMany()
+            .HasForeignKey(t => t.OrigemId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(t => t.Aluno)
             .WithMany(a => a.Transacoes)
             .HasForeignKey(t => t.AlunoId)
@@ -153,8 +165,16 @@ public class CupomConfiguracao : IEntityTypeConfiguration<Cupom>
         builder.Property(c => c.VantagemId).HasColumnName("vantagem_id");
         builder.Property(c => c.EmpresaId).HasColumnName("empresa_id");
         builder.Property(c => c.DataGeracao).HasColumnName("data_geracao").IsRequired();
-        builder.Property(c => c.Utilizado).HasColumnName("utilizado").HasDefaultValue(false).IsRequired().IsConcurrencyToken();
+        builder.Property(c => c.DataValidade).HasColumnName("data_validade").IsRequired();
+        builder.Property(c => c.Estado)
+            .HasColumnName("estado")
+            .HasMaxLength(30)
+            .HasConversion(ConversorEnum.Texto<EstadoCupom>())
+            .IsRequired()
+            .IsConcurrencyToken();
+        builder.Property(c => c.Utilizado).HasColumnName("utilizado").HasDefaultValue(false).IsRequired();
         builder.Property(c => c.DataUtilizacao).HasColumnName("data_utilizacao");
+        builder.Ignore(c => c.Devolucao);
         builder.HasOne(c => c.Transacao)
             .WithOne(t => t.Cupom)
             .HasForeignKey<Cupom>(c => c.TransacaoId)
@@ -171,6 +191,59 @@ public class CupomConfiguracao : IEntityTypeConfiguration<Cupom>
             .WithMany(e => e.Cupons)
             .HasForeignKey(c => c.EmpresaId)
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class ComprovanteConfiguracao : IEntityTypeConfiguration<ComprovanteResgate>
+{
+    public void Configure(EntityTypeBuilder<ComprovanteResgate> builder)
+    {
+        builder.ToTable("comprovante");
+        builder.HasDiscriminator<string>("tipo")
+            .HasValue<CupomRestaurante>("RESTAURANTE")
+            .HasValue<ComprovanteMensalidade>("MENSALIDADE")
+            .HasValue<VoucherProduto>("PRODUTO");
+        builder.Property("tipo").HasMaxLength(20);
+        builder.Property(c => c.Id).HasColumnName("id");
+        builder.Property(c => c.CupomId).HasColumnName("cupom_id");
+        builder.HasIndex(c => c.CupomId).IsUnique();
+        builder.Property(c => c.Situacao)
+            .HasColumnName("situacao")
+            .HasMaxLength(20)
+            .HasConversion(ConversorEnum.Texto<EstadoComprovante>())
+            .IsRequired();
+        builder.HasOne(c => c.Cupom)
+            .WithOne(cupom => cupom.Comprovante)
+            .HasForeignKey<ComprovanteResgate>(c => c.CupomId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class CupomRestauranteConfiguracao : IEntityTypeConfiguration<CupomRestaurante>
+{
+    public void Configure(EntityTypeBuilder<CupomRestaurante> builder)
+    {
+        builder.Property(c => c.Desconto).HasColumnName("desconto").HasMaxLength(200);
+        builder.Property(c => c.Estabelecimento).HasColumnName("estabelecimento").HasMaxLength(160);
+        builder.Property(c => c.Orientacao).HasColumnName("orientacao_uso").HasMaxLength(300);
+    }
+}
+
+public class ComprovanteMensalidadeConfiguracao : IEntityTypeConfiguration<ComprovanteMensalidade>
+{
+    public void Configure(EntityTypeBuilder<ComprovanteMensalidade> builder)
+    {
+        builder.Property(c => c.ValorBeneficio).HasColumnName("valor_beneficio").HasMaxLength(200);
+        builder.Property(c => c.IdentificacaoAluno).HasColumnName("identificacao_aluno").HasMaxLength(240);
+    }
+}
+
+public class VoucherProdutoConfiguracao : IEntityTypeConfiguration<VoucherProduto>
+{
+    public void Configure(EntityTypeBuilder<VoucherProduto> builder)
+    {
+        builder.Property(c => c.Produto).HasColumnName("produto").HasMaxLength(200);
+        builder.Property(c => c.Retirada).HasColumnName("retirada").HasMaxLength(300);
     }
 }
 

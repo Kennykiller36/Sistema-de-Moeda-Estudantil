@@ -51,39 +51,15 @@ public class NotificacaoServico
 
     public async Task<bool> NotificarResgateAsync(Cupom cupom, CancellationToken cancelamento = default)
     {
-        var aluno = cupom.Aluno;
-        var vantagem = cupom.Vantagem;
-        var empresa = cupom.Empresa;
+        var comprovante = cupom.Comprovante
+            ?? throw new RegraDeNegocioException("O resgate não tem comprovante para enviar.");
 
-        var textoAluno = $"""
-            Olá, {aluno.Nome}.
-
-            Você trocou {vantagem.CustoMoedas} moedas por uma vantagem de {empresa.NomeFantasia}:
-            {vantagem.Descricao}
-
-            Apresente o código do cupom na troca presencial: {cupom.Codigo}
-
-            Saldo restante: {aluno.Saldo} moedas.
-
-            Moeda Estudantil
-            """;
-        var textoEmpresa = $"""
-            Olá, {empresa.NomeFantasia}.
-
-            {aluno.Nome} resgatou uma vantagem da sua empresa:
-            {vantagem.Descricao} ({vantagem.CustoMoedas} moedas)
-
-            Código do cupom: {cupom.Codigo}
-
-            Na troca presencial, confira o código em Cupons, no sistema, e confirme a utilização.
-
-            Moeda Estudantil
-            """;
-
-        var alunoAvisado = await EnviarAsync(cupom.Transacao, aluno.Email, TipoNotificacao.Cupom,
-            $"Seu cupom {cupom.Codigo}", textoAluno, cupom.Codigo, cancelamento);
-        var empresaAvisada = await EnviarAsync(cupom.Transacao, empresa.Email, TipoNotificacao.Cupom,
-            $"Resgate para conferir: cupom {cupom.Codigo}", textoEmpresa, cupom.Codigo, cancelamento);
+        var alunoAvisado = await EnviarAsync(cupom.Transacao, cupom.Aluno.Email, TipoNotificacao.Cupom,
+            comprovante.AssuntoAluno(), comprovante.ConteudoParaAluno(), cupom.Codigo, cancelamento);
+        var empresaAvisada = await EnviarAsync(cupom.Transacao, cupom.Empresa.Email, TipoNotificacao.Cupom,
+            comprovante.AssuntoEmpresa(), comprovante.ConteudoParaEmpresa(), cupom.Codigo, cancelamento);
+        comprovante.RegistrarEnvio(alunoAvisado && empresaAvisada);
+        await _unidade.SalvarAsync(cancelamento);
         return alunoAvisado && empresaAvisada;
     }
 

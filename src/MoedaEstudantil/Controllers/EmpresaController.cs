@@ -168,6 +168,9 @@ public class EmpresaController : ControladorBase
             Id = vantagem.Id,
             Descricao = vantagem.Descricao,
             CustoMoedas = vantagem.CustoMoedas,
+            Categoria = vantagem.Categoria,
+            DetalheBeneficio = vantagem.DetalheBeneficio,
+            Orientacao = vantagem.Orientacao,
             FotoAtual = vantagem.Foto
         });
     }
@@ -304,7 +307,7 @@ public class EmpresaController : ControladorBase
         formulario.Cnpj);
 
     private static DadosVantagem ParaDados(VantagemFormulario formulario)
-        => new(formulario.Descricao, formulario.CustoMoedas!.Value);
+        => new(formulario.Descricao, formulario.CustoMoedas!.Value, formulario.Categoria, formulario.DetalheBeneficio, formulario.Orientacao);
 
     private static FotoEnviada? ParaFoto(IFormFile? arquivo, Stream? conteudo)
         => arquivo is null || conteudo is null ? null : new FotoEnviada(conteudo, arquivo.Length);

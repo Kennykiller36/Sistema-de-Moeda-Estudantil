@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using MoedaEstudantil.Dominio;
 
 namespace MoedaEstudantil.Modelos;
 
@@ -143,6 +144,20 @@ public class VantagemFormulario
     [Range(1, Servicos.VantagemServico.CustoMaximo, ErrorMessage = "O custo deve ficar entre 1 e 100.000 moedas.")]
     [Display(Name = "Custo em moedas")]
     public int? CustoMoedas { get; set; }
+
+    [Required(ErrorMessage = "Escolha a categoria da vantagem.")]
+    [Display(Name = "Categoria")]
+    public CategoriaVantagem Categoria { get; set; } = CategoriaVantagem.Restaurante;
+
+    [Required(ErrorMessage = "Informe o benefício.")]
+    [StringLength(200, MinimumLength = 2, ErrorMessage = "Descreva o benefício em 2 a 200 caracteres.")]
+    [Display(Name = "Benefício")]
+    public string DetalheBeneficio { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Informe como o aluno usa o benefício.")]
+    [StringLength(300, MinimumLength = 5, ErrorMessage = "Descreva como usar o benefício em 5 a 300 caracteres.")]
+    [Display(Name = "Como usar")]
+    public string Orientacao { get; set; } = string.Empty;
 
     [Display(Name = "Foto do produto")]
     public IFormFile? Foto { get; set; }

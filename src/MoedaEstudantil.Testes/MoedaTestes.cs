@@ -190,7 +190,62 @@ public class MoedaTestes
         Assert.Contains("assunto", Colunas(conexao, "notificacao"));
         Assert.Contains("corpo", Colunas(conexao, "notificacao"));
         Assert.Contains("data_geracao", Colunas(conexao, "cupom"));
+        Assert.Contains("estado", Colunas(conexao, "cupom"));
+        Assert.Contains("data_validade", Colunas(conexao, "cupom"));
+        Assert.Contains("categoria", Colunas(conexao, "vantagem"));
+        Assert.Contains("tipo", Colunas(conexao, "comprovante"));
+        Assert.Contains("origem_id", Colunas(conexao, "transacao"));
         Assert.Contains("data_aplicacao", Colunas(conexao, "credito_semestral"));
+    }
+
+    [Fact]
+    public async Task Resgate_emite_comprovante_da_categoria_e_fica_aguardando_utilizacao()
+    {
+        using var fabrica = new FabricaTeste();
+        var (alunoId, empresaId, _) = await PrepararTrocaAsync(fabrica);
+        var mensalidade = await fabrica.Vantagens.CadastrarAsync(
+            empresaId,
+            new DadosVantagem("Desconto na mensalidade", 50, CategoriaVantagem.Mensalidade, "R$ 150", "Apresente na secretaria."),
+            FabricaTeste.Foto());
+
+        var resgate = await fabrica.Resgates.ResgatarAsync(alunoId, mensalidade.Id);
+
+        Assert.True(resgate.Sucesso, resgate.Erro);
+        Assert.Equal(EstadoCupom.AguardandoUtilizacao, resgate.Valor!.Estado);
+        Assert.IsType<ComprovanteMensalidade>(resgate.Valor.Comprovante);
+        Assert.Contains("mensalidade", fabrica.Email.Enviados.Single(email => email.Para == "ana@pucminas.br" && email.Destaque == resgate.Valor.Codigo).Texto, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Cancelamento_devolve_as_moedas_e_impede_a_confirmacao()
+    {
+        using var fabrica = new FabricaTeste();
+        var (alunoId, empresaId, vantagemId) = await PrepararTrocaAsync(fabrica);
+        var codigo = (await fabrica.Resgates.ResgatarAsync(alunoId, vantagemId)).Valor!.Codigo;
+
+        var cancelamento = await fabrica.Resgates.CancelarAsync(alunoId, codigo);
+        var confirmacao = await fabrica.Resgates.ConfirmarUtilizacaoAsync(empresaId, codigo);
+
+        Assert.True(cancelamento.Sucesso, cancelamento.Erro);
+        Assert.Equal(EstadoCupom.Cancelado, cancelamento.Valor!.Estado);
+        Assert.Equal(300, (await fabrica.Alunos.ObterAsync(alunoId))!.Saldo);
+        Assert.Contains("não pode ser confirmado", confirmacao.Erro);
+    }
+
+    [Fact]
+    public async Task Cupom_vencido_expira_na_consulta_e_devolve_as_moedas()
+    {
+        using var fabrica = new FabricaTeste();
+        var (alunoId, empresaId, vantagemId) = await PrepararTrocaAsync(fabrica);
+        var codigo = (await fabrica.Resgates.ResgatarAsync(alunoId, vantagemId)).Valor!.Codigo;
+        fabrica.Relogio.Agora = fabrica.Relogio.Agora.AddDays(31);
+
+        var cupom = await fabrica.Resgates.ObterCupomDoAlunoAsync(alunoId, codigo);
+        var confirmacao = await fabrica.Resgates.ConfirmarUtilizacaoAsync(empresaId, codigo);
+
+        Assert.Equal(EstadoCupom.Expirado, cupom!.Estado);
+        Assert.Equal(300, (await fabrica.Alunos.ObterAsync(alunoId))!.Saldo);
+        Assert.Contains("expirou", confirmacao.Erro);
     }
 
     private static async Task<(long AlunoId, long EmpresaId, long VantagemId)> PrepararTrocaAsync(FabricaTeste fabrica)

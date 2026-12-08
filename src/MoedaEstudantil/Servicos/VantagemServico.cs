@@ -52,10 +52,14 @@ public class VantagemServico
             return ResultadoCadastro.Falha(erros);
 
         var arquivo = await _fotos.SalvarAsync(imagem!.Conteudo, imagem.Extensao, cancelamento);
+        var (detalhe, orientacao) = CompletarBeneficio(dados);
         var vantagem = new Vantagem
         {
             Descricao = dados.Descricao.Trim(),
             CustoMoedas = dados.CustoMoedas,
+            Categoria = dados.Categoria,
+            DetalheBeneficio = detalhe,
+            Orientacao = orientacao,
             Foto = arquivo
         };
         empresa.CadastrarVantagem(vantagem);
@@ -91,8 +95,12 @@ public class VantagemServico
             return ResultadoCadastro.Falha(erros);
 
         var fotoAnterior = vantagem.Foto;
+        var (detalhe, orientacao) = CompletarBeneficio(dados);
         vantagem.Descricao = dados.Descricao.Trim();
         vantagem.CustoMoedas = dados.CustoMoedas;
+        vantagem.Categoria = dados.Categoria;
+        vantagem.DetalheBeneficio = detalhe;
+        vantagem.Orientacao = orientacao;
         if (imagem is not null)
             vantagem.Foto = await _fotos.SalvarAsync(imagem.Conteudo, imagem.Extensao, cancelamento);
 
@@ -159,8 +167,30 @@ public class VantagemServico
             erros["Descricao"] = "Descreva a vantagem em 5 a 500 caracteres.";
         if (dados.CustoMoedas is < 1 or > CustoMaximo)
             erros["CustoMoedas"] = $"O custo deve ficar entre 1 e {CustoMaximo:N0} moedas.";
+        var (detalhe, orientacao) = CompletarBeneficio(dados);
+        if (detalhe.Length is < 2 or > 200)
+            erros["DetalheBeneficio"] = "Descreva o benefício em 2 a 200 caracteres.";
+        if (orientacao.Length is < 5 or > 300)
+            erros["Orientacao"] = "Descreva como usar o benefício em 5 a 300 caracteres.";
         return erros;
     }
+
+    private static (string Detalhe, string Orientacao) CompletarBeneficio(DadosVantagem dados)
+    {
+        var descricao = dados.Descricao?.Trim() ?? string.Empty;
+        var detalhe = string.IsNullOrWhiteSpace(dados.DetalheBeneficio) ? descricao : dados.DetalheBeneficio.Trim();
+        var orientacao = string.IsNullOrWhiteSpace(dados.Orientacao)
+            ? OrientacaoPadrao(dados.Categoria)
+            : dados.Orientacao.Trim();
+        return (detalhe, orientacao);
+    }
+
+    private static string OrientacaoPadrao(CategoriaVantagem categoria) => categoria switch
+    {
+        CategoriaVantagem.Mensalidade => "Apresente este comprovante na secretaria ou no financeiro.",
+        CategoriaVantagem.Produto => "Retire o produto na empresa parceira com este voucher.",
+        _ => "Apresente o código no estabelecimento."
+    };
 
     private static async Task<ImagemValidada?> LerFotoAsync(
         FotoEnviada? foto,

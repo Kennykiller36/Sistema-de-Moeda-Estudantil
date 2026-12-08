@@ -21,12 +21,5 @@ public class EmpresaParceira : Usuario
     }
 
     public void ConferirCupom(Cupom cupom, string codigo, DateTime dataUtilizacao)
-    {
-        if (cupom.EmpresaId != Id)
-            throw new RegraDeNegocioException("Este cupom foi emitido para outra empresa.");
-        if (!cupom.Utilizado && !cupom.Validar(codigo))
-            throw new RegraDeNegocioException("O código informado não confere com o cupom.");
-
-        cupom.MarcarUtilizado(dataUtilizacao);
-    }
+        => cupom.Confirmar(codigo, Id, dataUtilizacao);
 }

@@ -1,31 +1,75 @@
 @model Cupom
 @{
     ViewData["Title"] = $"Cupom {Model.Codigo}";
+    var comprovante = Model.Comprovante;
 }
 
 <section class="cabeca-pagina">
     <div>
-        <p class="olho">Cupom · @Model.Empresa.NomeFantasia</p>
+        <p class="olho">@Model.Estado.Rotulo() · @Model.Empresa.NomeFantasia</p>
         <h1>@Model.Vantagem.Descricao</h1>
-        <p>Gerado em @Model.DataGeracao.ToString("dd/MM/yyyy 'às' HH:mm") por @Model.Vantagem.CustoMoedas.ToString("N0") moedas.</p>
+        <p>Gerado em @Model.DataGeracao.ToString("dd/MM/yyyy 'às' HH:mm") por @Model.Vantagem.CustoMoedas.ToString("N0") moedas. Válido até @Model.DataValidade.ToString("dd/MM/yyyy").</p>
     </div>
 </section>
 
 <div class="confirmacao">
     <img class="foto-grande" src="@ArmazenamentoFotosEmDisco.Url(Model.Vantagem.Foto)" alt="Foto da vantagem: @Model.Vantagem.Descricao" />
     <div class="formulario">
-        <p>Apresente este código na troca presencial:</p>
-        <p class="codigo-cupom">@Model.Codigo</p>
-        @if (Model.Utilizado)
+        @if (Model.PodeConfirmar)
         {
-            <p><span class="etiqueta etiqueta-ok">Utilizado em @Model.DataUtilizacao?.ToString("dd/MM/yyyy 'às' HH:mm")</span></p>
+            <p>Apresente este código na troca presencial:</p>
+        }
+        else if (Model.Estado == EstadoCupom.Confirmado)
+        {
+            <p>Este código já foi utilizado.</p>
         }
         else
         {
-            <p><span class="etiqueta etiqueta-alerta">Aguardando a troca</span></p>
+            <p>Este código não pode mais ser usado.</p>
         }
-        <p class="detalhe">Uma cópia foi para o seu e-mail, e a empresa recebeu o mesmo código para conferir.</p>
+        <p class="codigo-cupom">@Model.Codigo</p>
+        <p><span class="etiqueta @Classe(Model.Estado)">@Model.Estado.Rotulo()</span></p>
+        @if (Model.Estado == EstadoCupom.Confirmado)
+        {
+            <p class="detalhe">Utilizado em @Model.DataUtilizacao?.ToString("dd/MM/yyyy 'às' HH:mm").</p>
+        }
+        @if (comprovante is not null)
+        {
+            <dl class="ficha">
+                <div><dt>Documento</dt><dd>@(comprovante switch
+                {
+                    CupomRestaurante => "Cupom de restaurante",
+                    ComprovanteMensalidade => "Comprovante de mensalidade",
+                    VoucherProduto => "Voucher de produto",
+                    _ => "Comprovante"
+                })</dd></div>
+                <div><dt>Benefício</dt><dd>@comprovante.BeneficioRegistrado()</dd></div>
+                <div><dt>Como usar</dt><dd>@comprovante.UsoRegistrado()</dd></div>
+            </dl>
+        }
+        @if (Model.PodeCancelar)
+        {
+            <form method="post" asp-action="CancelarCupom" asp-route-codigo="@Model.Codigo" data-envio-unico>
+                <div class="acoes">
+                    <button class="botao botao-secundario" type="submit">Cancelar resgate</button>
+                    <span class="detalhe">O cancelamento devolve as moedas e encerra o cupom.</span>
+                </div>
+            </form>
+        }
+        @if (Model.PodeConfirmar)
+        {
+            <p class="detalhe">Uma cópia foi para o seu e-mail, e a empresa recebeu o mesmo código para conferir.</p>
+        }
     </div>
 </div>
 
 <p class="volta"><a asp-action="Extrato">Ver extrato</a> · <a asp-action="Vantagens">Voltar à vitrine</a></p>
+
+@functions {
+    private static string Classe(EstadoCupom estado) => estado switch
+    {
+        EstadoCupom.Confirmado => "etiqueta-ok",
+        EstadoCupom.AguardandoUtilizacao or EstadoCupom.Solicitado => "etiqueta-alerta",
+        _ => ""
+    };
+}

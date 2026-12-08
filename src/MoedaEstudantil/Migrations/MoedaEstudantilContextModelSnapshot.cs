@@ -17,6 +17,96 @@ namespace MoedaEstudantil.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
+            modelBuilder.Entity("MoedaEstudantil.Dominio.ComprovanteResgate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<long>("CupomId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("cupom_id");
+
+                    b.Property<string>("Situacao")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("situacao");
+
+                    b.Property<string>("tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CupomId")
+                        .IsUnique();
+
+                    b.ToTable("comprovante", (string)null);
+
+                    b.HasDiscriminator<string>("tipo");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("MoedaEstudantil.Dominio.ComprovanteMensalidade", b =>
+                {
+                    b.HasBaseType("MoedaEstudantil.Dominio.ComprovanteResgate");
+
+                    b.Property<string>("IdentificacaoAluno")
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("identificacao_aluno");
+
+                    b.Property<string>("ValorBeneficio")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("valor_beneficio");
+
+                    b.HasDiscriminator().HasValue("MENSALIDADE");
+                });
+
+            modelBuilder.Entity("MoedaEstudantil.Dominio.CupomRestaurante", b =>
+                {
+                    b.HasBaseType("MoedaEstudantil.Dominio.ComprovanteResgate");
+
+                    b.Property<string>("Desconto")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("desconto");
+
+                    b.Property<string>("Estabelecimento")
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("estabelecimento");
+
+                    b.Property<string>("Orientacao")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("orientacao_uso");
+
+                    b.HasDiscriminator().HasValue("RESTAURANTE");
+                });
+
+            modelBuilder.Entity("MoedaEstudantil.Dominio.VoucherProduto", b =>
+                {
+                    b.HasBaseType("MoedaEstudantil.Dominio.ComprovanteResgate");
+
+                    b.Property<string>("Produto")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("produto");
+
+                    b.Property<string>("Retirada")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("retirada");
+
+                    b.HasDiscriminator().HasValue("PRODUTO");
+                });
+
             modelBuilder.Entity("MoedaEstudantil.Dominio.CreditoSemestral", b =>
                 {
                     b.Property<long>("Id")
@@ -80,16 +170,26 @@ namespace MoedaEstudantil.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("data_utilizacao");
 
+                    b.Property<DateTime>("DataValidade")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("data_validade");
+
                     b.Property<long>("EmpresaId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("empresa_id");
+
+                    b.Property<string>("Estado")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("estado");
 
                     b.Property<long>("TransacaoId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("transacao_id");
 
                     b.Property<bool>("Utilizado")
-                        .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(false)
@@ -217,6 +317,10 @@ namespace MoedaEstudantil.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("motivo");
 
+                    b.Property<long?>("OrigemId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("origem_id");
+
                     b.Property<long?>("ProfessorId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("professor_id");
@@ -238,6 +342,8 @@ namespace MoedaEstudantil.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlunoId");
+
+                    b.HasIndex("OrigemId");
 
                     b.HasIndex("ProfessorId");
 
@@ -297,6 +403,12 @@ namespace MoedaEstudantil.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("ativa");
 
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("categoria");
+
                     b.Property<int>("CustoMoedas")
                         .HasColumnType("INTEGER")
                         .HasColumnName("custo_moedas");
@@ -307,6 +419,12 @@ namespace MoedaEstudantil.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("descricao");
 
+                    b.Property<string>("DetalheBeneficio")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("detalhe_beneficio");
+
                     b.Property<long>("EmpresaId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("empresa_id");
@@ -316,6 +434,12 @@ namespace MoedaEstudantil.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT")
                         .HasColumnName("foto");
+
+                    b.Property<string>("Orientacao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("orientacao");
 
                     b.HasKey("Id");
 
@@ -459,6 +583,17 @@ namespace MoedaEstudantil.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MoedaEstudantil.Dominio.ComprovanteResgate", b =>
+                {
+                    b.HasOne("MoedaEstudantil.Dominio.Cupom", "Cupom")
+                        .WithOne("Comprovante")
+                        .HasForeignKey("MoedaEstudantil.Dominio.ComprovanteResgate", "CupomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cupom");
+                });
+
             modelBuilder.Entity("MoedaEstudantil.Dominio.CreditoSemestral", b =>
                 {
                     b.HasOne("MoedaEstudantil.Dominio.Professor", "Professor")
@@ -503,6 +638,8 @@ namespace MoedaEstudantil.Migrations
                     b.Navigation("Transacao");
 
                     b.Navigation("Vantagem");
+
+                    b.Navigation("Comprovante");
                 });
 
             modelBuilder.Entity("MoedaEstudantil.Dominio.Notificacao", b =>
@@ -524,6 +661,11 @@ namespace MoedaEstudantil.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MoedaEstudantil.Dominio.Transacao", "Origem")
+                        .WithMany()
+                        .HasForeignKey("OrigemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("MoedaEstudantil.Dominio.Professor", "Professor")
                         .WithMany("Transacoes")
                         .HasForeignKey("ProfessorId")
@@ -535,6 +677,8 @@ namespace MoedaEstudantil.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Aluno");
+
+                    b.Navigation("Origem");
 
                     b.Navigation("Professor");
 

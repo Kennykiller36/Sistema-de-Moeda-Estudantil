@@ -49,6 +49,7 @@ public interface ICupomRepositorio : IRepositorio<Cupom>
 {
     Task<bool> CodigoEmUsoAsync(string codigo, CancellationToken cancelamento = default);
     Task<Cupom?> ObterDoAlunoAsync(long alunoId, string codigo, CancellationToken cancelamento = default);
+    Task<Cupom?> ObterDoAlunoParaAlterarAsync(long alunoId, string codigo, CancellationToken cancelamento = default);
     Task<Cupom?> ObterDaEmpresaAsync(long empresaId, string codigo, CancellationToken cancelamento = default);
     Task<IReadOnlyList<Cupom>> ListarDaEmpresaAsync(long empresaId, CancellationToken cancelamento = default);
     Task<bool> EmpresaPossuiCuponsAsync(long empresaId, CancellationToken cancelamento = default);
